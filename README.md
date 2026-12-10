@@ -2,13 +2,14 @@
 
 **A Redis-inspired database engine built from scratch in Java 21.** Binary-safe RESP2 over TCP, five data types, transactions, Pub/Sub, expiration, six eviction policies, durable recovery, a Java SDK, and a live administration dashboard.
 
-JRedis runs its own storage engine. There is no Redis server underneath it. This is a résumé-ready **single-node engineering prototype**, with tested behavior and documented trade-offs, rather than a claim of production Redis performance or full compatibility.
+JRedis implements its own storage engine, networking, command execution and persistence. It supports a documented Redis command subset on a single node. See the [compatibility matrix](docs/commands.md) and [architecture](docs/architecture.md) for supported behavior and implementation trade-offs.
 
 ## Run locally on Windows
 
-Portable JDK 21 and Maven are already downloaded into this workspace’s ignored `.tools` directory. No system PATH changes are needed.
+Install the portable JDK 21 and Maven tools once, then build and start the server. If `.tools` is already configured, skip bootstrap.
 
 ```powershell
+./scripts/bootstrap.ps1
 ./scripts/mvn.ps1 clean verify
 ./scripts/run.ps1 server
 ```
@@ -157,6 +158,6 @@ The completed original HashMap exercise remains in `jredis-core` as `com.jredis.
 
 Full-state undo and journaling impose O(database size) work on writes. List left operations are O(n); sorted-set rank/range sort on demand; SCAN sorts and uses a mutation-unstable offset; eviction scans candidates. Network transport uses blocking streams on virtual threads, not NIO selectors. This design makes failure handling visible and testable, and leaves concrete optimization work to discuss in interviews.
 
-Distributed replication/sharding/failover, custom collection implementations, Redis RDB/AOF compatibility, TLS, a React/Spring admin deployment and a PostgreSQL demo remain outside this single-node release. There are no fake cluster statistics or empty feature modules. See [architecture and durability details](docs/architecture.md), [learning and interview guide](docs/learning.md), [application recipes](examples/recipes.md), and [résumé/demo guide](docs/resume.md).
+Distributed replication/sharding/failover, custom collection implementations, Redis RDB/AOF compatibility, TLS, a React/Spring admin deployment and a PostgreSQL demo remain outside this single-node release. See [architecture and durability details](docs/architecture.md), [Java implementation notes](docs/learning.md), [application recipes](examples/recipes.md), and the [project demo](docs/resume.md).
 
 MIT licensed. Built with Java 21, Maven, JUnit 5 and JMH.

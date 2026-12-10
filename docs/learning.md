@@ -1,4 +1,4 @@
-# Understanding the project
+# Java implementation notes
 
 The original exercise is solved in `jredis-core/src/main/java/com/jredis/KeyValueStore.java`. One object owns one `HashMap<String,String>`. SET uses `put`, GET uses `get`, DEL uses `remove` and reports whether a value existed, and EXISTS uses `containsKey`. Creating a map inside every method would lose state between calls. The map lives on the JVM heap; returning from a method only removes its stack frame, not the live object.
 
