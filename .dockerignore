@@ -1,0 +1,6 @@
+.tools
+**/target
+.git
+data
+out
+*.zip

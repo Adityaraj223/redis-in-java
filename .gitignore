@@ -1,0 +1,17 @@
+.tools/
+**/target/
+out/
+data/
+data-*/
+.env
+.env.*
+!.env.example
+.aws/
+.codex/
+.agents/
+*.log
+.idea/
+.vscode/
+*.pid
+dist/
+__pycache__/

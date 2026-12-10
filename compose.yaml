@@ -1,0 +1,17 @@
+services:
+  jredis:
+    build: .
+    ports:
+      - "127.0.0.1:6380:6380"
+    environment:
+      JREDIS_BIND: 0.0.0.0
+      JREDIS_DATA: /app/data
+      JREDIS_MAX_PAYLOAD_BYTES: 67108864
+      JREDIS_EVICTION: LRU
+      JREDIS_FSYNC: always
+    volumes:
+      - jredis-data:/app/data
+    mem_limit: 512m
+    restart: unless-stopped
+volumes:
+  jredis-data:

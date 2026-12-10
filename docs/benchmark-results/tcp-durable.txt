@@ -1,0 +1,7 @@
+JVM: OpenJDK 64-Bit Server VM 21.0.13.1
+OS: Windows 11 amd64 | logical CPUs: 32
+JVM args: []
+Workload: 1000 keys, 80% GET / 20% SET, 1000 warm-up pairs, 5000 measured operations, 4 clients
+Elapsed: 2.729 s
+Throughput: 1832.0 ops/s
+Latency mean: 2.171 ms | p50: 1.832 ms | p95: 6.777 ms | p99: 10.070 ms
