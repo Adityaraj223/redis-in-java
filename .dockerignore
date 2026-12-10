@@ -4,3 +4,6 @@
 data
 out
 *.zip
+node_modules
+.vercel
+vercel-public

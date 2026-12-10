@@ -1,0 +1,16 @@
+.git
+.tools
+.aws
+.agents
+.codex
+.env*
+!.env.example
+data
+data-*
+dist
+out
+**/target
+**/__pycache__
+**/node_modules
+*.zip
+*.log

@@ -1,0 +1,12 @@
+{
+  "name": "jredis-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vercel dashboard and authenticated gateway for the JRedis Java engine",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "build": "node scripts/build-vercel.mjs",
+    "test": "node --test tests/vercel-proxy.test.mjs"
+  }
+}

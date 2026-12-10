@@ -1,0 +1,8 @@
+# Run Caddy on the SAME host as the native Java process.
+# Set real DNS for this hostname to that host before starting Caddy.
+database.example.com {
+    reverse_proxy 127.0.0.1:8080 {
+        # JRedis validates Host against its loopback admin listener.
+        header_up Host 127.0.0.1:8080
+    }
+}

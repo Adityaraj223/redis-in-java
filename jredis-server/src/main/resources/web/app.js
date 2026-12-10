@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let password='',database=0,cursor='0',currentKey=null,currentType='string',last=null,activeView='overview',historyIndex=0;
+let password='',database=0,cursor='0',currentKey=null,currentType='string',last=null,activeView='overview',historyIndex=0,setupRequired=false;
 const samples=[],history=[];
 const fmt=n=>Number(n||0).toLocaleString();
 const bytes=n=>{n=Number(n||0);return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';};
@@ -8,8 +8,9 @@ const headers=()=>password?{Authorization:'Bearer '+password}:{};
 function notice(message,error=false){$('notice').textContent=message;$('notice').className=error?'error':'';$('notice').hidden=false;clearTimeout(notice.timer);notice.timer=setTimeout(()=>$('notice').hidden=true,6000);}
 async function fetchJSON(url,options={}){
   const response=await fetch(url,{...options,headers:{...headers(),...options.headers}});
-  if(response.status===401){$('auth').hidden=false;throw Error('Enter the database password to connect.');}
-  const body=await response.json();if(!response.ok)throw Error(body.error||'Request failed');return body;
+  if(response.status===401){password='';$('auth').hidden=false;throw Error('Enter the database password to connect.');}
+  const body=await response.json();if(body.setupRequired){setupRequired=true;$('deployment-setup').hidden=false;}
+  if(!response.ok)throw Error(body.error||'Request failed');return body;
 }
 function encode(parts){const enc=new TextEncoder(),segments=[enc.encode('*'+parts.length+'\r\n')];for(const value of parts){const b=enc.encode(String(value));segments.push(enc.encode('$'+b.length+'\r\n'),b,enc.encode('\r\n'));}let length=segments.reduce((n,b)=>n+b.length,0),out=new Uint8Array(length),offset=0;for(const b of segments){out.set(b,offset);offset+=b.length;}return out;}
 async function command(...parts){const body=await fetchJSON('/api/command?db='+database,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:encode(parts)});if(body.result&&body.result.error)throw Error(body.result.error);return body.result;}
@@ -20,8 +21,9 @@ $('open-explorer').onclick=()=>show('explorer');
 for(let i=0;i<16;i++){const option=document.createElement('option');option.value=i;option.textContent='db'+i;$('database').append(option);}
 $('database').onchange=()=>{database=Number($('database').value);$('terminal-db').textContent=database;currentKey=null;$('editor-form').hidden=true;$('collection-value').hidden=true;loadKeys(true);};
 async function refresh(){
+  if(setupRequired||(!$('auth').hidden&&!password))return;
   try{
-    const m=await fetchJSON('/api/status');$('auth').hidden=true;$('status-dot').classList.add('online');$('connection-text').textContent='Connected';$('address').textContent='127.0.0.1:'+m.tcp_port;
+    const m=await fetchJSON('/api/status');$('auth').hidden=true;$('status-dot').classList.add('online');$('connection-text').textContent='Connected';$('address').textContent=m.connection_label||'127.0.0.1:'+m.tcp_port;
     const now=performance.now(),total=Number(m.total_commands_processed),ops=last?Math.max(0,(total-last.total)/((now-last.at)/1000)):0;last={total,at:now};samples.push(ops);if(samples.length>60)samples.shift();
     $('metric-keys').textContent=fmt(m.keys);$('metric-memory').textContent=bytes(m.stored_payload_bytes);$('metric-ops').textContent=last&&samples.length>1?fmt(Math.round(ops)):'—';
     const hits=Number(m.keyspace_hits),misses=Number(m.keyspace_misses);$('metric-hit').textContent=hits+misses?((hits/(hits+misses))*100).toFixed(1)+'%':'—';

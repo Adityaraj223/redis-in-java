@@ -121,6 +121,10 @@ JUnit covers the original starter, every implemented command family, protocol fr
 
 See [benchmark method and recorded results](docs/benchmarks.md). One local Windows run with persistence and fsync enabled measured **1,832 ops/s**, mean **2.171 ms**, p95 **6.777 ms**, p99 **10.070 ms** across 5,000 operations and four clients. These are short local prototype measurements, not comparisons with Redis or production guarantees.
 
+## Vercel dashboard
+
+For a Vercel-hosted dashboard, see [Vercel deployment](docs/vercel.md). The repository includes `vercel.json`, a static build and authenticated Node.js API gateway. The Java database runs separately on a persistent HTTPS-accessible backend; Vercel does not host the database process. Configure `JREDIS_BACKEND_URL` and `JREDIS_DASHBOARD_PASSWORD_SHA256` before connecting.
+
 ## Docker
 
 ```sh
